@@ -2669,6 +2669,69 @@ pre {
   padding-top: 0;
 }
 
+.footer-ai-row {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.footer-ai-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.footer-ai-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.footer-ai-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-ai-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.footer-ai-icon:hover {
+  color: var(--ambient-status-color, var(--accent));
+  border-color: var(--border-color-hover);
+  background: var(--glass-bg-hover);
+  transform: translateY(-1px);
+}
+
+[data-theme="light"] .footer-ai-label {
+  color: #64748b;
+}
+
+[data-theme="light"] .footer-ai-icon {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #475569;
+}
+
+[data-theme="light"] .footer-ai-icon:hover {
+  color: var(--ambient-status-color, var(--accent));
+  border-color: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.06);
+}
+
 .footer-pdf-text-link {
   display: inline-block;
   font-size: 0.72rem;
