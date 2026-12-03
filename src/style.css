@@ -3786,37 +3786,59 @@ pre {
   font-weight: 400;
 }
 
-/* Post Snippet Tag Pills */
+/* Post Snippet Tag Links (Clean, Simple Editorial Style) */
 .posts-list-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
 }
 
 .posts-list-tag {
   display: inline-flex;
   align-items: center;
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-  background: var(--tag-pill-bg);
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: lowercase;
+  letter-spacing: 0.01em;
+  color: var(--text-faint);
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
   line-height: 1.4;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.18s ease;
+}
+
+.posts-list-tag::before {
+  content: '#';
+  margin-right: 1px;
+  color: var(--ambient-status-color, var(--accent));
+  opacity: 0.65;
+  transition: opacity 0.18s ease;
 }
 
 .posts-list-tag:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: rgba(79, 209, 197, 0.08);
-  transform: translateY(-1px);
+  color: var(--text-heading);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--ambient-status-color, var(--accent));
+}
+
+.posts-list-tag:hover::before {
+  opacity: 1;
+}
+
+[data-theme="light"] .posts-list-tag {
+  color: #64748b;
+}
+
+[data-theme="light"] .posts-list-tag:hover {
+  color: #0f172a;
 }
 
 /* --- Posts Year Grouping --- */
@@ -3861,13 +3883,13 @@ pre {
   }
 
   .posts-list-tags {
-    margin-top: 8px;
-    gap: 5px;
+    margin-top: 6px;
+    gap: 4px 10px;
   }
 
   .posts-list-tag {
-    font-size: 0.64rem;
-    padding: 2px 6px;
+    font-size: 0.68rem;
+    padding: 0;
   }
 
   .posts-list-tags .posts-list-tag:nth-child(n+4) {
