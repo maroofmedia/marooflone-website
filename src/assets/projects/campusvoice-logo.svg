@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Campus Voice Icon">
+  
+  <rect x="4" y="4" width="112" height="112" rx="26" fill="#0F172A" />
+  
+  
+  <circle cx="60" cy="60" r="44" fill="#FFFDF9" stroke="#DC2626" stroke-width="2.5" />
+  
+  
+  <path d="M33 49L60 30L87 49H33Z" fill="#0F172A" />
+  <rect x="33" y="51.5" width="54" height="3.2" rx="1" fill="#0F172A" />
+  
+  
+  <rect x="39" y="57" width="5.5" height="14.5" rx="1" fill="#0F172A" />
+  <rect x="57.25" y="57" width="5.5" height="14.5" rx="1" fill="#0F172A" />
+  <rect x="75.5" y="57" width="5.5" height="14.5" rx="1" fill="#0F172A" />
+  
+  
+  <path d="M35.5 75.5L60 92L84.5 75.5" fill="none" stroke="#DC2626" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
