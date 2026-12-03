@@ -40,6 +40,34 @@ layout: 'base.njk'
       {{ content | safe }}
     </div>
 
+    <div id="articleNewsletterSlot" hidden>
+      {% include 'newsletter-box.njk' %}
+    </div>
+
+    <script>
+      (function () {
+        var slot = document.getElementById('articleNewsletterSlot');
+        var body = document.querySelector('.article-content');
+        if (!slot || !body) return;
+        var card = slot.querySelector('.newsletter-card');
+        if (!card) return;
+
+        var paragraphs = Array.from(body.children).filter(function (el) {
+          return el.tagName === 'P' && el.textContent.trim().length > 40;
+        });
+
+        if (paragraphs.length >= 4) {
+          var minIdx = Math.max(1, Math.floor(paragraphs.length * 0.35));
+          var maxIdx = Math.min(paragraphs.length - 2, Math.floor(paragraphs.length * 0.65));
+          var targetIdx = minIdx + Math.floor(Math.random() * (maxIdx - minIdx + 1));
+          paragraphs[targetIdx].insertAdjacentElement('afterend', card);
+        } else {
+          body.appendChild(card);
+        }
+        slot.remove();
+      })();
+    </script>
+
     {% if tags.length > 0 %}
       <div class="post-tags">
         <span class="post-tags-label">Tags:</span>
