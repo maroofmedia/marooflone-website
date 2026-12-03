@@ -3710,6 +3710,9 @@ pre {
 }
 
 .posts-list-date-link {
+  position: sticky;
+  top: calc(var(--header-height) + 20px);
+  align-self: flex-start;
   text-decoration: none;
   display: block;
   flex-shrink: 0;
