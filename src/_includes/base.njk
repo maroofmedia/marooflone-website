@@ -559,5 +559,55 @@
       setInterval(updateAmbientUI, 15000);
     })();
   </script>
+
+  <div class="rss-toast" id="rssToast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      var toastTimer = null;
+
+      function showRssToast(message) {
+        var toast = document.getElementById('rssToast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('is-visible');
+        }, 3000);
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {}
+        document.body.removeChild(ta);
+      }
+
+      document.addEventListener('click', function (e) {
+        var trigger = e.target.closest('[data-copy-rss]');
+        if (!trigger) return;
+        var feedUrl = window.location.origin + '/feed.xml';
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(feedUrl).then(function () {
+            showRssToast('RSS feed URL copied: ' + feedUrl);
+          }).catch(function () {
+            fallbackCopy(feedUrl);
+            showRssToast('RSS feed URL copied: ' + feedUrl);
+          });
+        } else {
+          fallbackCopy(feedUrl);
+          showRssToast('RSS feed URL copied: ' + feedUrl);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

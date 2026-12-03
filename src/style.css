@@ -2365,6 +2365,130 @@ pre {
   font-weight: 400;
 }
 
+.blog-subscribe-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.blog-subscribe-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.blog-subscribe-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.blog-subscribe-sep {
+  color: var(--text-faint);
+  user-select: none;
+}
+
+.rss-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1200;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #141418;
+  color: #f3f4f6;
+  border: 1px solid rgba(79, 209, 197, 0.45);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.rss-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+[data-theme="light"] .rss-toast {
+  background: #ffffff;
+  color: #18181b;
+  border-color: rgba(13, 148, 136, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+.newsletter-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.newsletter-detail-card {
+  padding: 20px 22px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--surface, rgba(255, 255, 255, 0.02));
+}
+
+.newsletter-detail-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.newsletter-detail-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin: 0 0 6px 0;
+}
+
+.newsletter-detail-text {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.newsletter-inline-rss {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .newsletter-details {
+    grid-template-columns: 1fr;
+  }
+
+  .rss-toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    text-align: center;
+  }
+}
+
 @media (max-width: 768px) {
   .blog-page-section {
     padding-top: 20px;
