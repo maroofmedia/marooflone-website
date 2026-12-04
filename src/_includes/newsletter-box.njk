@@ -9,6 +9,18 @@
 
   <div class="newsletter-form-wrap">
     <form class="newsletter-form" data-newsletter-form novalidate>
+      {% set hpId = "newsletter-website-" ~ (range(1000, 9999) | random) %}
+      <div class="newsletter-honeypot" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;">
+        <label for="{{ hpId }}">Website</label>
+        <input
+          type="text"
+          id="{{ hpId }}"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          value=""
+        >
+      </div>
       <div class="newsletter-input-group">
         <input
           type="email"
@@ -37,41 +49,83 @@
       if (!form) return;
       e.preventDefault();
 
+      if (form.dataset.submitting === 'true') return;
+
       var input = form.querySelector('.newsletter-input');
+      var honeypotInput = form.querySelector('input[name="website"]');
       var feedback = form.querySelector('[data-newsletter-feedback]');
       var btn = form.querySelector('.newsletter-submit-btn');
       var email = input ? input.value.trim() : '';
+      var website = honeypotInput ? honeypotInput.value : '';
+
+      function showFeedback(message, isSuccess) {
+        if (!feedback) return;
+        feedback.textContent = message;
+        feedback.classList.toggle('is-success', !!isSuccess);
+        feedback.classList.toggle('is-error', !isSuccess);
+        feedback.hidden = false;
+      }
 
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        if (feedback) {
-          feedback.textContent = 'Please enter a valid email address.';
-          feedback.classList.remove('is-success');
-          feedback.classList.add('is-error');
-          feedback.hidden = false;
-        }
+        showFeedback('Please enter a valid email address.', false);
         if (input) input.focus();
         return;
       }
 
-      // TODO: Connect Brevo API key / form endpoint here
+      var defaultBtnText = btn ? (btn.dataset.defaultText || btn.textContent.trim() || 'SUBSCRIBE') : 'SUBSCRIBE';
       if (btn) {
+        btn.dataset.defaultText = defaultBtnText;
         btn.disabled = true;
-        btn.textContent = 'SAVED';
+        btn.textContent = 'SENDING...';
       }
-      if (feedback) {
-        feedback.textContent = 'Thanks! Newsletter signup will be live once Brevo is connected.';
-        feedback.classList.remove('is-error');
-        feedback.classList.add('is-success');
-        feedback.hidden = false;
-      }
-      if (input) input.value = '';
+      form.dataset.submitting = 'true';
 
-      setTimeout(function () {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = 'SUBSCRIBE';
-        }
-      }, 3000);
+      fetch('/api/subscribe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          email: email,
+          website: website
+        })
+      })
+        .then(function (response) {
+          return response.text().then(function (text) {
+            var data = null;
+            try {
+              data = text ? JSON.parse(text) : null;
+            } catch (err) {
+              data = null;
+            }
+            return { ok: response.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (result.ok && result.data && result.data.success) {
+            showFeedback(
+              'Check your inbox for a confirmation email. Your subscription is not active until you confirm.',
+              true
+            );
+            if (input) input.value = '';
+          } else {
+            var errorMessage =
+              (result.data && result.data.message) ||
+              "We couldn't process your request right now. Please try again later.";
+            showFeedback(errorMessage, false);
+          }
+        })
+        .catch(function () {
+          showFeedback("We couldn't process your request right now. Please try again later.", false);
+        })
+        .finally(function () {
+          form.dataset.submitting = 'false';
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = defaultBtnText;
+          }
+        });
     });
   }
 </script>

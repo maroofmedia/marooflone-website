@@ -13,6 +13,10 @@ permalink: /newsletter/
       <p class="blog-description">Occasional letters when a new essay or field note goes live. No noise, no weekly digest filler, and no tracking pixels.</p>
     </div>
 
+    <div class="newsletter-confirmed-banner" id="newsletterConfirmedBanner" role="status" aria-live="polite" hidden>
+      Your email is confirmed. Thanks for subscribing to Maroof Lone's newsletter.
+    </div>
+
     {% include 'newsletter-box.njk' %}
 
     <div class="newsletter-details">
@@ -39,3 +43,17 @@ permalink: /newsletter/
     </div>
   </div>
 </div>
+
+<script>
+  (function () {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('confirmed') === '1') {
+        var banner = document.getElementById('newsletterConfirmedBanner');
+        if (banner) {
+          banner.hidden = false;
+        }
+      }
+    } catch (err) {}
+  })();
+</script>
