@@ -2,6 +2,10 @@
   "name": "marooflone-website",
   "compatibility_date": "2026-10-23",
   "main": "worker.js",
+  "vars": {
+    "NEWSLETTER_LIST_ID": "4",
+    "NEWSLETTER_DOI_TEMPLATE_ID": "1"
+  },
   "assets": {
     "directory": "public",
     "binding": "ASSETS",

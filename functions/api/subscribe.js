@@ -1,3 +1,4 @@
+const BREVO_CONTACTS_ENDPOINT = "https://api.brevo.com/v3/contacts";
 const BREVO_DOI_ENDPOINT = "https://api.brevo.com/v3/contacts/doubleOptinConfirmation";
 const REDIRECTION_URL = "https://marooflone.com/newsletter/?confirmed=1";
 const MAX_BODY_BYTES = 4096;
@@ -191,6 +192,48 @@ export async function onRequest(context) {
     });
   }
 
+  const trimmedKey = apiKey.trim();
+
+  // Check if contact is already confirmed in the target newsletter list
+  let contactCheckResponse;
+  try {
+    contactCheckResponse = await fetch(`${BREVO_CONTACTS_ENDPOINT}/${encodeURIComponent(email)}`, {
+      method: "GET",
+      headers: {
+        accept: "application/json",
+        "api-key": trimmedKey,
+      },
+    });
+  } catch {
+    console.error("Newsletter contact lookup failed due to a network error.");
+    return jsonResponse(502, {
+      success: false,
+      message: "We couldn't process your request right now. Please try again later.",
+    });
+  }
+
+  if (contactCheckResponse.ok) {
+    let existingContact = null;
+    try {
+      existingContact = await contactCheckResponse.json();
+    } catch {
+      existingContact = null;
+    }
+
+    if (Array.isArray(existingContact?.listIds) && existingContact.listIds.includes(listId)) {
+      return jsonResponse(409, {
+        success: false,
+        message: "This email is already subscribed.",
+      });
+    }
+  } else if (contactCheckResponse.status !== 404) {
+    console.error(`Newsletter contact lookup error: status ${contactCheckResponse.status}`);
+    return jsonResponse(503, {
+      success: false,
+      message: "We couldn't process your request right now. Please try again later.",
+    });
+  }
+
   let brevoResponse;
   try {
     brevoResponse = await fetch(BREVO_DOI_ENDPOINT, {
@@ -198,7 +241,7 @@ export async function onRequest(context) {
       headers: {
         accept: "application/json",
         "content-type": "application/json",
-        "api-key": apiKey.trim(),
+        "api-key": trimmedKey,
       },
       body: JSON.stringify({
         email,
