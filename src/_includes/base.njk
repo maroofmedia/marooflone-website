@@ -26,8 +26,12 @@
   <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title> {{ title | default("Maroof Lone | Code, Context & Curiosity") }} </title>
-  <meta name="description" content="{{ (description | default('Computer Science Engineer, Web Developer and Blogger from Kashmir. Specializing in OSINT, cybersecurity, and digital research solutions.')) | escape }}">
+  {% set baseTitle = title or 'Maroof Lone | Code, Context & Curiosity' %}
+  {% set resolvedTitle = (baseTitle + ' | Maroof Lone') if (title and 'Maroof Lone' not in title) else baseTitle %}
+  {% set resolvedDesc = description | default('Computer Science Engineer, Web Developer and Blogger from Kashmir. Specializing in OSINT, cybersecurity, and digital research solutions.') %}
+  {% set resolvedImageAlt = imageAlt | default(resolvedTitle) %}
+  <title>{{ resolvedTitle }}</title>
+  <meta name="description" content="{{ resolvedDesc | escape }}">
   <meta name="author" content="Maroof Lone">
   <meta name="generator" content="Eleventy">
   <meta name="theme-color" content="#08090A">
@@ -55,14 +59,16 @@
   <link rel="manifest" href="/assets/images/favicon/site.webmanifest?v=3">
    
   <!-- Open Graph Meta Tags -->
-  <meta property="og:title" content="{{ (title | default('Maroof Lone | Code, Context & Curiosity')) | escape }}">
+  <meta property="og:title" content="{{ resolvedTitle | escape }}">
   <meta property="og:site_name" content="Maroof Lone">
-  <meta property="og:description" content="{{ (description | default('Computer Science Engineer, Web Developer and Blogger from Kashmir. Specializing in OSINT, cybersecurity, and digital research solutions.')) | escape }}">
+  <meta property="og:description" content="{{ resolvedDesc | escape }}">
   <meta property="og:image" content="{{ site.url }}{% if image %}{{ image }}{% else %}/assets/images/main-images/og-image.jpg{% endif %}">
+  {% if not image %}
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  {% endif %}
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
-  <meta property="og:image:alt" content="{{ title | default('Maroof Lone | Code, Context & Curiosity') }}">
+  <meta property="og:image:alt" content="{{ resolvedImageAlt | escape }}">
 
 {% if page.url %}
 {% if tags and "post" in tags %}
@@ -82,12 +88,14 @@
 
 <!-- Twitter Card Meta Tags -->
 <meta name="twitter:card" content="summary_large_image">
+{% if not image %}
 <meta name="twitter:image:width" content="1200">
 <meta name="twitter:image:height" content="630">
-<meta name="twitter:title" content="{{ (title | default('Maroof Lone | Code, Context & Curiosity')) | escape }}">
-<meta name="twitter:description" content="{{ (description | default('Computer Science Engineer, Web Developer and Blogger from Kashmir. Specializing in OSINT, cybersecurity, and digital research solutions.')) | escape }}">
+{% endif %}
+<meta name="twitter:title" content="{{ resolvedTitle | escape }}">
+<meta name="twitter:description" content="{{ resolvedDesc | escape }}">
 <meta name="twitter:image" content="{{ site.url }}{% if image %}{{ image }}{% else %}/assets/images/main-images/og-image.jpg{% endif %}">
-<meta name="twitter:image:alt" content="{{ title | default('Maroof Lone | Code, Context & Curiosity') }}">
+<meta name="twitter:image:alt" content="{{ resolvedImageAlt | escape }}">
 
 <!-- Google tag (gtag.js) - Deferred loading to improve initial PageSpeed and eliminate unused JS -->
 <script>
@@ -160,8 +168,8 @@
       "@type": "WebPage",
       "@id": "{{ site.url | default('https://www.marooflone.com') }}{{ page.url }}",
       "url": "{{ site.url | default('https://www.marooflone.com') }}{{ page.url }}",
-      "name": "{{ title | default('Maroof Lone | Code, Context & Curiosity') | safe }}",
-      "description": "{{ description | default('Computer Science Engineer, Web Developer and Blogger from Kashmir. Specializing in OSINT, cybersecurity, and digital research solutions.') | safe }}"
+      "name": {{ resolvedTitle | dump | safe }},
+      "description": {{ resolvedDesc | dump | safe }}
     }
   ]
 }
@@ -170,6 +178,7 @@
 <link rel="alternate" href="/feed.xml" title="Maroof Lone's Blog" type="application/atom+xml">
 
 {% if tags and "post" in tags %}
+{% set postAuthor = (author | join(', ')) if (author and author is iterable and author is not string) else (author or 'Maroof Lone') %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -178,11 +187,11 @@
     "@type": "WebPage",
     "@id": "{{ site.url | default('https://www.marooflone.com') }}{{ page.url }}"
   },
-  "headline": "{{ title | safe }}",
+  "headline": {{ (title | default(resolvedTitle)) | dump | safe }},
   "image": "{{ site.url | default('https://www.marooflone.com') }}{% if image %}{{ image }}{% else %}/assets/images/main-images/og-image.jpg{% endif %}",
   "author": {
     "@type": "Person",
-    "name": "{{ author | default('Maroof Lone') | safe }}",
+    "name": {{ postAuthor | dump | safe }},
     "url": "{{ site.url | default('https://www.marooflone.com') }}/"
   },
   "publisher": {
@@ -190,12 +199,14 @@
     "name": "Maroof Lone",
     "logo": {
       "@type": "ImageObject",
-      "url": "{{ site.url | default('https://www.marooflone.com') }}/assets/images/favicon/favicon-32x32.png"
+      "url": "{{ site.url | default('https://www.marooflone.com') }}/assets/images/favicon/android-chrome-192x192.png",
+      "width": 192,
+      "height": 192
     }
   },
   "datePublished": "{{ date | date('yyyy-MM-dd') }}",
   "dateModified": "{{ page.date.toISOString() }}"{% if description %},
-  "description": "{{ description | safe }}"{% endif %}
+  "description": {{ description | dump | safe }}{% endif %}
 }
 </script>
 {% endif %}
