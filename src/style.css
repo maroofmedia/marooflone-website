@@ -2713,6 +2713,13 @@ pre {
   line-height: 1.4;
 }
 
+.newsletter-turnstile {
+  width: 100%;
+  min-height: 65px;
+  margin-top: 2px;
+  overflow: visible;
+}
+
 .newsletter-feedback {
   margin: 2px 0 0;
   font-size: 0.75rem;

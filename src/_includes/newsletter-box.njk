@@ -33,6 +33,12 @@
         >
         <button type="submit" class="newsletter-submit-btn">SUBSCRIBE</button>
       </div>
+      <div
+        class="newsletter-turnstile"
+        data-turnstile-container
+        data-sitekey="0x4AAAAAAG7OLItCsTP9m4nd"
+        data-action="newsletter_subscribe"
+      ></div>
       <p class="newsletter-footnote" data-newsletter-note>
         No fixed schedule. Confirm by email, then hear from me only when there is something worth publishing.
       </p>
@@ -41,7 +47,46 @@
   </div>
 </aside>
 
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
 <script>
+  (function () {
+    function getThemeMode() {
+      return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    }
+
+    function renderTurnstileWidgets() {
+      if (!window.turnstile) return;
+      var forms = document.querySelectorAll('[data-newsletter-form]');
+      forms.forEach(function (form) {
+        var container = form.querySelector('[data-turnstile-container]');
+        if (!container || container.dataset.widgetId) return;
+        // Skip hidden template slots (e.g. articleNewsletterSlot before move)
+        if (container.closest('[hidden]')) return;
+
+        var sitekey = container.getAttribute('data-sitekey');
+        var action = container.getAttribute('data-action') || 'newsletter_subscribe';
+        if (!sitekey) return;
+
+        var widgetId = window.turnstile.render(container, {
+          sitekey: sitekey,
+          action: action,
+          theme: getThemeMode(),
+          size: 'flexible'
+        });
+        container.dataset.widgetId = String(widgetId);
+      });
+    }
+
+    window.onTurnstileLoad = renderTurnstileWidgets;
+    window.__renderNewsletterTurnstile = renderTurnstileWidgets;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderTurnstileWidgets);
+    } else {
+      renderTurnstileWidgets();
+    }
+    window.addEventListener('load', renderTurnstileWidgets);
+  })();
+
   if (!window.__newsletterInitialized) {
     window.__newsletterInitialized = true;
     document.addEventListener('submit', function (e) {
@@ -53,10 +98,16 @@
 
       var input = form.querySelector('.newsletter-input');
       var honeypotInput = form.querySelector('input[name="website"]');
+      var turnstileContainer = form.querySelector('[data-turnstile-container]');
+      var turnstileInput = form.querySelector('input[name="cf-turnstile-response"]');
       var feedback = form.querySelector('[data-newsletter-feedback]');
       var btn = form.querySelector('.newsletter-submit-btn');
       var email = input ? input.value.trim() : '';
       var website = honeypotInput ? honeypotInput.value : '';
+      var widgetId = turnstileContainer ? turnstileContainer.dataset.widgetId : null;
+      var turnstileToken =
+        (window.turnstile && widgetId ? window.turnstile.getResponse(widgetId) : '') ||
+        (turnstileInput ? turnstileInput.value.trim() : '');
 
       function showFeedback(message, isSuccess) {
         if (!feedback) return;
@@ -69,6 +120,11 @@
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         showFeedback('Please enter a valid email address.', false);
         if (input) input.focus();
+        return;
+      }
+
+      if (!turnstileToken) {
+        showFeedback('Please complete the verification check.', false);
         return;
       }
 
@@ -88,7 +144,8 @@
         },
         body: JSON.stringify({
           email: email,
-          website: website
+          website: website,
+          'cf-turnstile-response': turnstileToken
         })
       })
         .then(function (response) {
@@ -121,6 +178,9 @@
         })
         .finally(function () {
           form.dataset.submitting = 'false';
+          if (window.turnstile && widgetId) {
+            try { window.turnstile.reset(widgetId); } catch (err) {}
+          }
           if (btn) {
             btn.disabled = false;
             btn.textContent = defaultBtnText;

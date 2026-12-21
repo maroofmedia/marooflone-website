@@ -1,11 +1,18 @@
 const BREVO_CONTACTS_ENDPOINT = "https://api.brevo.com/v3/contacts";
 const BREVO_DOI_ENDPOINT = "https://api.brevo.com/v3/contacts/doubleOptinConfirmation";
+const TURNSTILE_SITEVERIFY_ENDPOINT = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const TURNSTILE_ACTION = "newsletter_subscribe";
 const REDIRECTION_URL = "https://marooflone.com/newsletter/?confirmed=1";
 const MAX_BODY_BYTES = 4096;
 
 const ALLOWED_ORIGINS = new Set([
   "https://marooflone.com",
   "https://www.marooflone.com",
+]);
+
+const ALLOWED_TURNSTILE_HOSTNAMES = new Set([
+  "marooflone.com",
+  "www.marooflone.com",
 ]);
 
 const EMAIL_REGEX = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
@@ -163,7 +170,10 @@ export async function onRequest(context) {
     }
   }
 
-  // Future Turnstile verification hook can be added here using body["cf-turnstile-response"]
+  const turnstileToken =
+    typeof body["cf-turnstile-response"] === "string"
+      ? body["cf-turnstile-response"].trim()
+      : "";
 
   const email = normalizeAndValidateEmail(body.email);
   if (!email) {
@@ -173,11 +183,21 @@ export async function onRequest(context) {
     });
   }
 
+  if (!turnstileToken) {
+    return jsonResponse(400, {
+      success: false,
+      message: "Please complete the verification check.",
+    });
+  }
+
+  const turnstileSecret = env.TURNSTILE_SECRET || env.TURNSTILE_SECRET_KEY;
   const apiKey = env.NEWSLETTER_API_KEY;
   const listId = Number.parseInt(env.NEWSLETTER_LIST_ID, 10);
   const templateId = Number.parseInt(env.NEWSLETTER_DOI_TEMPLATE_ID, 10);
 
   if (
+    typeof turnstileSecret !== "string" ||
+    !turnstileSecret.trim() ||
     typeof apiKey !== "string" ||
     !apiKey.trim() ||
     !Number.isInteger(listId) ||
@@ -189,6 +209,57 @@ export async function onRequest(context) {
     return jsonResponse(500, {
       success: false,
       message: "We couldn't process your request right now. Please try again later.",
+    });
+  }
+
+  // Verify Turnstile token server-side via Siteverify
+  const svForm = new URLSearchParams();
+  svForm.set("secret", turnstileSecret.trim());
+  svForm.set("response", turnstileToken);
+  const remoteIp = request.headers.get("CF-Connecting-IP");
+  if (remoteIp) {
+    svForm.set("remoteip", remoteIp);
+  }
+
+  let siteverifyRes;
+  try {
+    siteverifyRes = await fetch(TURNSTILE_SITEVERIFY_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: svForm.toString(),
+    });
+  } catch {
+    console.error("Turnstile siteverify failed due to a network error.");
+    return jsonResponse(502, {
+      success: false,
+      message: "We couldn't process your request right now. Please try again later.",
+    });
+  }
+
+  let svData = null;
+  try {
+    svData = await siteverifyRes.json();
+  } catch {
+    svData = null;
+  }
+
+  let requestHostname = "";
+  try {
+    requestHostname = new URL(request.url).hostname;
+  } catch {}
+
+  const svHostname = typeof svData?.hostname === "string" ? svData.hostname.toLowerCase() : "";
+  const hostnameAllowed =
+    ALLOWED_TURNSTILE_HOSTNAMES.has(svHostname) ||
+    (isLocalHost(requestHostname) && isLocalHost(svHostname));
+  const actionAllowed = !svData?.action || svData.action === TURNSTILE_ACTION;
+
+  if (!siteverifyRes.ok || svData?.success !== true || !hostnameAllowed || !actionAllowed) {
+    return jsonResponse(403, {
+      success: false,
+      message: "Verification failed. Please try again.",
     });
   }
 

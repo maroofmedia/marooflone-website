@@ -65,6 +65,9 @@ layout: 'base.njk'
           body.appendChild(card);
         }
         slot.remove();
+        if (window.__renderNewsletterTurnstile) {
+          window.__renderNewsletterTurnstile();
+        }
       })();
     </script>
 
