@@ -67,11 +67,14 @@
         var action = container.getAttribute('data-action') || 'newsletter_subscribe';
         if (!sitekey) return;
 
+        var availableWidth = container.clientWidth || (form ? form.clientWidth : 0);
+        var widgetSize = availableWidth > 0 && availableWidth < 300 ? 'compact' : 'flexible';
+
         var widgetId = window.turnstile.render(container, {
           sitekey: sitekey,
           action: action,
           theme: getThemeMode(),
-          size: 'flexible'
+          size: widgetSize
         });
         container.dataset.widgetId = String(widgetId);
       });

@@ -2631,12 +2631,14 @@ pre {
 .newsletter-form-wrap {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .newsletter-form {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .newsletter-input-group {
@@ -2772,6 +2774,18 @@ pre {
 }
 
 @media (max-width: 480px) {
+  .newsletter-card {
+    margin-left: -8px;
+    margin-right: -8px;
+    padding: 16px 12px;
+  }
+
+  .article-content .newsletter-card {
+    margin-left: -8px;
+    margin-right: -8px;
+    padding: 16px 12px;
+  }
+
   .newsletter-input-group {
     flex-direction: column;
   }
